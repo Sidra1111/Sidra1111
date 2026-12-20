@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidra Shamim | Software engineer</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#172d34,#f4f7ee);--paper:light-dark(#faf9f3,#132126);--accent:light-dark(#006954,#86eace);--line:light-dark(#c6d4cd,#526563);--space:clamp(16px,4vw,44px);--small:.9rem;--round:24px;--type:system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:auto;max-width:960px;padding:var(--space);font:1rem/1.55 var(--type);background:var(--paper);color:var(--ink)}
+header,section,footer{border-top:1px solid var(--line);padding-block:var(--space)}
+header,.row,form,li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0 0 12px}
+h1{font:normal clamp(3.2rem,9vw,6.4rem)/1 Georgia,serif;letter-spacing:-.045em}
+h2{font-size:1.6rem}
+p{max-width:68ch}
+small,strong,a,button,summary{color:var(--accent);font-weight:600}
+button,input{background:transparent;color:inherit;font:inherit;padding:9px 16px;min-height:44px;border:1px solid var(--line);border-radius:var(--round);max-width:100%}
+input{min-width:0;flex:1 1 180px}
+button,summary{cursor:pointer}
+button:hover{border-color:var(--accent)}
+form button{background:var(--accent);color:var(--paper)}
+ul{list-style:none;padding:0}
+li{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+li span:first-child{flex:1;min-width:92px}
+li button,footer,header{font-size:var(--small)}
+output{display:block;margin-top:12px;color:var(--accent)}
+progress{accent-color:var(--accent);width:100%;margin-bottom:20px}
+</style>
+<header><b>Software engineer / Islamabad, Pakistan</b><a href="#demo">Try the demo &darr;</a></header>
+<main>
+<h1>Sidra Shamim</h1>
+<p>I'm a full-stack engineer with 5+ years of experience building web applications, banking tools and reporting systems. I'm available for fully remote work.</p>
+<p><strong>React &middot; TypeScript &middot; C# &middot; ASP.NET Core &middot; Azure &middot; SQL Server</strong></p>
+<section>
+<h2>Selected work</h2>
+<p><b>Event registration / Wicked Digital UK</b><br>I built Azure-hosted .NET services for web and mobile registration, using EF Core and SQL Server.</p>
+<p><b>Banking and reporting / HBL Microfinance Bank</b><br>I worked on FirstPay with Java and Spring Boot and built React modules and custom reports with JasperReports.</p>
+</section>
+<section id="demo">
+<small>Independent interactive demo &middot; Fictional data</small>
+<div class="row"><h2>Workshop check-in</h2><button id="reset">Reset demo</button></div>
+<p>Try assigning the last available seat. Add another guest to start a waiting list, then cancel a booking to promote the next guest.</p>
+<div class="row"><b id="seats"></b><span id="stats"></span></div>
+<progress id="meter" max="4" aria-label="Seats booked"></progress>
+<form id="booking">
+<label for="guest">Guest alias</label>
+<input id="guest" required maxlength="40" autocomplete="off" placeholder="Try Alex">
+<button id="add">Reserve seat</button>
+</form>
+<output id="notice" role="status"></output>
+<ul id="list" aria-label="Workshop guests"></ul>
+<details><summary>How the demo works</summary>
+<p>This browser-only prototype uses HTML, CSS and JavaScript. A single ordered list determines seat allocation. The first four guests have seats; others wait in order. Counts are recalculated after each change. Aliases are unique in this demo. Refreshing restores the sample data.</p>
+<p>In a shared service, I would use unique booking IDs rather than names and enforce capacity and waiting-list promotion in one database transaction to avoid concurrent overbooking.</p>
+</details>
+</section>
+</main>
+<footer>Sidra Shamim &middot; Independent portfolio sample. No employer code, customer data or live bookings.</footer>
+<script>
+const el = id => document.getElementById(id);
+const capacity = Number(el('meter').max);
+let guests;
+function resetDemo(){
+  guests = ['Mira','Eli','Jules'].map((name,i)=>({name,here:i===0}));
+  el('guest').value='';
+  render('One seat available.');
+}
+function cancel(g){
+  const next = guests.indexOf(g)<capacity && guests[capacity];
+  guests.splice(guests.indexOf(g),1);
+  render(`${g.name} removed.`+(next?` ${next.name} now has a seat.`:''));
+}
+function render(message){
+  const booked=Math.min(guests.length,capacity);
+  el('meter').value=booked;
+  el('seats').textContent=`${booked} of ${capacity} seats booked`;
+  el('stats').textContent=`${guests.filter(g=>g.here).length} checked in · ${guests.length-booked} waiting`;
+  el('notice').textContent=message;
+  el('add').textContent=booked===capacity?'Join waiting list':'Reserve seat';
+  el('list').replaceChildren();
+  guests.forEach((g,i)=>{
+    const row=document.createElement('li');
+    const label=document.createElement('span');
+    label.textContent=g.name+' · '+(i>=capacity?`Waiting #${i-capacity+1}`:g.here?'Checked in':'Booked');
+    row.append(label);
+    function action(text,handler){
+      const button=document.createElement('button');
+      button.textContent=text;
+      button.setAttribute('aria-label',`${text}: ${g.name}`);
+      button.onclick=handler;
+      row.append(button);
+    }
+    if(i<capacity) action(g.here?'Undo check-in':'Check in',()=>{
+      g.here=!g.here;
+      render(`${g.name}: ${g.here?'checked in':'check-in undone'}.`);
+      el('list').children[i].querySelector('button').focus();
+    });
+    action('Cancel',()=>{cancel(g);el('guest').focus()});
+    el('list').append(row);
+  });
+}
+el('booking').onsubmit=event=>{
+  event.preventDefault();
+  const name=el('guest').value.trim().replace(/\s+/g,' ');
+  if(!name) return render('Enter a guest alias.');
+  if(guests.some(g=>g.name.toLowerCase()===name.toLowerCase())) return render('This alias is already on the list.');
+  if(guests.length>=12) return render('The demo list is full. Cancel a booking to continue.');
+  guests.push({name,here:false});
+  el('guest').value='';
+  render(guests.length<=capacity?`${name} has a seat.`:`${name} joined the waiting list.`);
+  el('guest').focus();
+};
+el('reset').onclick=resetDemo;
+resetDemo();
+</script>
+</html>
