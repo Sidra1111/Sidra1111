@@ -26,7 +26,7 @@ li button,footer,header{font-size:var(--small)}
 output{display:block;margin-top:12px;color:var(--accent)}
 progress{accent-color:var(--accent);width:100%;margin-bottom:20px}
 </style>
-<header><b>Software engineer / Islamabad, Pakistan</b><a href="#demo">Try the demo &darr;</a></header>
+<header><b>Software engineer / Islamabad, Pakistan</b><a href="#projects">Projects</a><a href="#demo">Try the demo &darr;</a><a href="https://github.com/Sidra1111">GitHub</a></header>
 <main>
 <h1>Sidra Shamim</h1>
 <p>I'm a full-stack engineer with 5+ years of experience building web applications, banking tools and reporting systems. I'm available for fully remote work.</p>
@@ -35,6 +35,20 @@ progress{accent-color:var(--accent);width:100%;margin-bottom:20px}
 <h2>Selected work</h2>
 <p><b>Event registration / Wicked Digital UK</b><br>I built Azure-hosted .NET services for web and mobile registration, using EF Core and SQL Server.</p>
 <p><b>Banking and reporting / HBL Microfinance Bank</b><br>I worked on FirstPay with Java and Spring Boot and built React modules and custom reports with JasperReports.</p>
+</section>
+<section id="projects">
+<h2>Project samples</h2>
+<p>Three focused examples adapted from my earlier projects. Each uses sample data.</p>
+<p><strong>Registration validation &middot; C# / .NET</strong><br>How can a form show all invalid fields in one response? This example groups validation messages by field and checks duplicate registrations without storing personal details.<br><a href="https://github.com/Sidra1111/Sidra1111/blob/main/Registration.cs">Read the C# example and tests</a></p>
+<p><strong>Workshop guide &middot; React</strong><br>Open one answer at a time. Use the arrow keys to move between questions and Escape to close an answer.</p>
+<div id="guide">Loading questions. If they do not appear, <a href="https://github.com/Sidra1111/Sidra1111/blob/main/guide.mjs">read the React source</a>.</div>
+<p><strong>Islamabad venue finder &middot; Leaflet</strong><br>Choose a landmark to centre the map. The location links also work without the interactive map.</p>
+<nav id="places" aria-label="Islamabad landmarks">
+<a href="https://www.openstreetmap.org/?mlat=33.7294&amp;mlon=73.0372#map=16/33.7294/73.0372">Faisal Mosque</a> &middot;
+<a href="https://www.openstreetmap.org/?mlat=33.6933&amp;mlon=73.0689#map=16/33.6933/73.0689">Pakistan Monument</a> &middot;
+<a href="https://www.openstreetmap.org/?mlat=33.7439&amp;mlon=73.0553#map=16/33.7439/73.0553">Daman-e-Koh</a>
+</nav>
+<div id="venue" aria-label="Landmark map"></div>
 </section>
 <section id="demo">
 <small>Independent interactive demo &middot; Fictional data</small>
@@ -112,5 +126,32 @@ el('booking').onsubmit=event=>{
 };
 el('reset').onclick=resetDemo;
 resetDemo();
+</script>
+<script type="module" src="./guide.mjs"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+if (window.L) {
+  const panel = el('venue');
+  panel.style.aspectRatio = '2 / 1';
+  const map = L.map(panel, {scrollWheelZoom:false});
+  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+  }).addTo(map);
+  const markers = [...el('places').querySelectorAll('a')].map(link => {
+    const params = new URL(link.href).searchParams;
+    const point = [Number(params.get('mlat')), Number(params.get('mlon'))];
+    const marker = L.marker(point,{title:link.textContent,alt:link.textContent})
+      .bindPopup(link.textContent).addTo(map);
+    link.addEventListener('click', event => {
+      if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      map.setView(point,15,{animate:false});
+      marker.openPopup();
+    });
+    return marker;
+  });
+  map.fitBounds(L.featureGroup(markers).getBounds(),{maxZoom:15});
+}
 </script>
 </html>

@@ -12,6 +12,14 @@ What happens when the last seat is taken and someone cancels? Add two guests, th
 
 This independent JavaScript sample derives bookings and the waiting list from one ordered list, so separate counters cannot drift apart. It uses fictional data and runs entirely in your browser. To run it locally, open `index.html` in a modern browser.
 
+## More code samples
+
+- [Registration validation](https://github.com/Sidra1111/Sidra1111/blob/main/Registration.cs) — C# field errors and duplicate checks. Run `dotnet run --file Registration.cs` with .NET 10. The sample uses an in-memory set; production registration also needs a database uniqueness constraint.
+- [Keyboard-friendly FAQ](https://github.com/Sidra1111/Sidra1111/blob/main/guide.mjs) — React state, scoped focus management and accessible disclosure controls.
+- [Islamabad venue finder](https://sidra1111.github.io/Sidra1111/#projects) — Leaflet markers and location links backed by OpenStreetMap.
+
+These are standalone extracts rebuilt from earlier project ideas. For all interactive samples, serve the folder with `python -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000`. React, Leaflet and map tiles require internet access.
+
 ## Selected experience
 
 - **Wicked Digital UK** — Built Azure-hosted .NET services for event registration across web and mobile clients, using EF Core and SQL Server.
